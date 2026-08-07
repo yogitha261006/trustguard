@@ -175,12 +175,12 @@ export default function CostAnalytics() {
             <div>
               <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)' }}>Daily GMV ($)</label>
               <input type="number" value={gmv} onChange={e => setGmv(Number(e.target.value))} 
-                style={{ width: '100%', background: 'var(--surface-color)', border: '1px solid var(--border-color)', color: 'white', padding: '12px', borderRadius: '8px' }} />
+                style={{ width: '100%', background: 'var(--surface-color)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '12px', borderRadius: '8px' }} />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)' }}>Current Fraud Rate (%)</label>
               <input type="number" step="0.1" value={fraudRate} onChange={e => setFraudRate(Number(e.target.value))} 
-                style={{ width: '100%', background: 'var(--surface-color)', border: '1px solid var(--border-color)', color: 'white', padding: '12px', borderRadius: '8px' }} />
+                style={{ width: '100%', background: 'var(--surface-color)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '12px', borderRadius: '8px' }} />
             </div>
           </div>
           

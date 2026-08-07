@@ -110,7 +110,7 @@ export default function AuditTrail() {
           <select 
             value={agentFilter} 
             onChange={(e) => setAgentFilter(e.target.value)}
-            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'white', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
+            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
           >
             <option>All Agents</option>
             <option>Risk Assessment</option>
@@ -120,7 +120,7 @@ export default function AuditTrail() {
           <select 
             value={decisionFilter} 
             onChange={(e) => setDecisionFilter(e.target.value)}
-            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'white', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
+            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
           >
             <option>All Decisions</option>
             <option>ALLOW</option>
@@ -131,7 +131,7 @@ export default function AuditTrail() {
           <select 
             value={integrityFilter} 
             onChange={(e) => setIntegrityFilter(e.target.value)}
-            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'white', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
+            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', minWidth: '130px' }}
           >
             <option>All Integrity</option>
             <option>Valid</option>
@@ -143,7 +143,7 @@ export default function AuditTrail() {
             placeholder="Search Tx ID..." 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'white', padding: '8px 12px', borderRadius: '6px', flex: 1, minWidth: '180px' }} 
+            style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', flex: 1, minWidth: '180px' }} 
           />
         </div>
 
