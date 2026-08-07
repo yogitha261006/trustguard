@@ -1,0 +1,136 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: trustguard
+      POSTGRES_USER: trustguard
+      POSTGRES_PASSWORD: trustguard_secret
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U trustguard']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    # India region tag
+    labels:
+      - 'trustguard.region=in-only'
+      - 'trustguard.data-class=pii-sensitive'
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    labels:
+      - 'trustguard.region=in-only'
+
+  risk-agent:
+    build:
+      context: ./services/risk-agent
+      dockerfile: Dockerfile
+    environment:
+      - POSTGRES_URL=postgresql://trustguard:trustguard_secret@postgres:5432/trustguard
+      - REDIS_URL=redis://redis:6379
+      - REGION=in-only
+      - MODEL_VERSION=xgb-v1.0
+    ports:
+      - '8001:8001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      - 'trustguard.agent=risk-scoring'
+      - 'trustguard.region=in-only'
+
+  authenticity-agent:
+    build:
+      context: ./services/authenticity-agent
+      dockerfile: Dockerfile
+    environment:
+      - POSTGRES_URL=postgresql://trustguard:trustguard_secret@postgres:5432/trustguard
+      - REGION=in-only
+      - MODEL_VERSION=clip-v1.0
+    ports:
+      - '8002:8002'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - 'trustguard.agent=authenticity'
+      - 'trustguard.region=in-only'
+
+  review-agent:
+    build:
+      context: ./services/review-agent
+      dockerfile: Dockerfile
+    environment:
+      - POSTGRES_URL=postgresql://trustguard:trustguard_secret@postgres:5432/trustguard
+      - REDIS_URL=redis://redis:6379
+      - REGION=in-only
+      - MODEL_VERSION=roberta-v1.0
+    ports:
+      - '8003:8003'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      - 'trustguard.agent=review-moderation'
+      - 'trustguard.region=in-only'
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    environment:
+      - POSTGRES_URL=postgresql://trustguard:trustguard_secret@postgres:5432/trustguard
+      - REDIS_URL=redis://redis:6379
+      - RISK_AGENT_URL=http://risk-agent:8001
+      - AUTHENTICITY_AGENT_URL=http://authenticity-agent:8002
+      - REVIEW_AGENT_URL=http://review-agent:8003
+      - REGION=in-only
+    ports:
+      - '8000:8000'
+    depends_on:
+      - risk-agent
+      - authenticity-agent
+      - review-agent
+    labels:
+      - 'trustguard.region=in-only'
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_SSE_URL=http://localhost:8000/api/v1/events
+    ports:
+      - '3000:3000'
+    depends_on:
+      - orchestrator
+
+volumes:
+  postgres_data:
+    labels:
+      trustguard.region: 'in-only'
+      trustguard.data-class: 'pii-sensitive'
+  redis_data:
+    labels:
+      trustguard.region: 'in-only'
